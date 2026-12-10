@@ -1,5 +1,8 @@
 #include <iostream>
 #include <map>
+#include <memory>
+#include <functional>
+#include <chrono>
 
 #include "kmeans.h"
 
