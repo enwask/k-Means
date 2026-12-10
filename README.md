@@ -24,6 +24,6 @@ make clean
 
 ## Layout
 
-- `src/data.h`, `src/data.cpp`: `Data` type and dataset loaders/generators
-- `src/kmeans.h`, `src/kmeans.cpp`: `KMeans` base class (with Lloyd's impl) and seeding subclasses
+- `src/data.h`: `Data` type and dataset loaders/generators
+- `src/kmeans.h`: `KMeans` base class (with Lloyd's impl) and seeding subclasses
 - `src/main.cpp`: entrypoint

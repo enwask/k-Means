@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cmath>
 #include <random>
 #include <string>
 #include <vector>
@@ -15,6 +16,25 @@ struct Data {
     double* point(int i) { return &x[i*d]; }
     const double* point(int i) const { return &x[i*d]; }
 };
+
+/**
+ * Squared distance between two points in R^d
+ */
+inline double sqDistance(const double* a, const double* b, int d) {
+    double res = 0;
+    for (int i = 0; i < d; i++) {
+        double diff = a[i] - b[i];
+        res += diff * diff;
+    }
+    return res;
+}
+
+/**
+ * Euclidean distance between two points in R^d
+ */
+inline double distance(const double* a, const double* b, int d) {
+    return std::sqrt(sqDistance(a, b, d));
+}
 
 /**
  * Loads a data file from Franti's datasets (5000 2D points in 15 clusters,
