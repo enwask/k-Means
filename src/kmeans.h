@@ -344,6 +344,26 @@ protected:
 };
 
 /**
+ * Given centers (helper for Global k-means).
+ *
+ * Initialize centers to the first k centers of a given set of centers
+ */
+class GivenCenters : public KMeans {
+public:
+    using KMeans::KMeans;
+
+    GivenCenters(const Data& data, int k, const Data& given) : KMeans(data, k) {
+        assert(given.n >= k);
+        centers.n = k;
+        centers.x.assign(given.x.begin(), given.x.begin() + k * data.d);
+    }
+
+protected:
+    void seed(std::mt19937& rng) override {}
+};
+
+
+/**
  * Global k-means (reference).
  *
  * Choose the first center c_1 to be the mean of the input data. For each i in
@@ -358,5 +378,35 @@ public:
     using KMeans::KMeans;
 
 protected:
-    void seed(std::mt19937& rng) override {}
+    void seed(std::mt19937& rng) override {
+        // Choose first center to be mean of the input data
+        double *c1 = centers.point(0);
+        std::fill_n(c1, data.d, 0.0);
+        for (int i = 0; i < data.n; i++) {
+            const double *point = data.point(i);
+            for (int t = 0; t < data.d; t++) c1[t] += point[t];
+        }
+        for (int t = 0; t < data.d; t++) c1[t] /= data.n;
+
+        // Iteratively choose the next center by trying every data point as a candidate
+        for (int j = 1; j < k; j++) {
+            double best_sse = std::numeric_limits<double>::infinity();
+            std::vector<double> best_centers;
+
+            for (int i = 0; i < data.n; i++) {
+                // Run Lloyd's with centers {c_0, ..., c_{j-1}, x_i}
+                std::copy_n(data.point(i), data.d, centers.point(j));
+                GivenCenters this_kmeans(data, j + 1, centers);
+                double this_sse = this_kmeans.lloyd().sse;
+
+                if (this_sse < best_sse) {
+                    best_sse = this_sse;
+                    best_centers = this_kmeans.getCenters().x;
+                }
+            }
+
+            // Keep the converged centers from the best run
+            std::copy(best_centers.begin(), best_centers.end(), centers.x.begin());
+        }
+    }
 };
