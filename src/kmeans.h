@@ -209,7 +209,34 @@ public:
     using KMeans::KMeans;
 
 protected:
-    void seed(std::mt19937& rng) override {}
+    void seed(std::mt19937& rng) override {
+        assert(k <= data.n);
+
+        // Choose the first center at random from the input data
+        int i_c1 = std::uniform_int_distribution<int>(0, data.n - 1)(rng);
+        std::copy_n(data.point(i_c1), data.d, centers.point(0));
+
+        // Iteratively choose the next center, picking the point furthest away any center already chosen
+        for (int j = 1; j < k; j++) {
+
+            int i_cj = -1;
+            double dist = -1;
+
+            // Iterate through all the points
+            for (int i = 0; i < data.n; i++) {
+                double this_dist = std::numeric_limits<double>::infinity();
+
+                // Find minimum distance to already chosen centers
+                for (int l = 0; l < j; l++) {
+                    this_dist = std::min(this_dist, sqDistance(data.point(i), centers.point(l), data.d));
+                }
+
+                if (this_dist > dist) i_cj = i;
+            }
+
+            std::copy_n(data.point(i_cj), data.d, centers.point(j));
+        }
+    }
 };
 
 /**
