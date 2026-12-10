@@ -146,8 +146,8 @@ protected:
         std::sample(view.begin(), view.end(), indices.begin(), k, rng);
 
         for (int i = 0; i < k; i++) {
-            auto *center = centers.point(i);
-            auto *point = data.point(indices[i]);
+            double *center = centers.point(i);
+            const double *point = data.point(indices[i]);
             for (int d = 0; d < data.d; d++) {
                 center[d] = point[d];
             }
@@ -170,7 +170,29 @@ public:
 
 protected:
     void seed(std::mt19937& rng) override {
+        // Distribution for assigning clusters to points
+        std::uniform_int_distribution<int> cluster_dist(0, k - 1);
 
+        // Zero-fill the centers and initialize a count assigned to each cluster, for means later
+        std::fill(centers.x.begin(), centers.x.end(), 0.0);
+        std::vector<int> nums(k, 0);
+
+        // Choose a cluster for each point and accumulate it into that cluster's mean
+        for (int i = 0; i < data.n; i++) {
+            int j = cluster_dist(rng);
+            nums[j]++;
+
+            const double *point = data.point(i);
+            double *center = centers.point(j);
+            for (int d = 0; d < data.d; d++) center[d] += point[d];
+        }
+
+        // Divide out counts to get the means
+        for (int j = 0; j < k; j++) {
+            if (nums[j] == 0) continue;
+            double *center = centers.point(j);
+            for (int d = 0; d < data.d; d++) center[d] /= nums[j];
+        }
     }
 };
 
