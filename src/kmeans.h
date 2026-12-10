@@ -24,7 +24,7 @@ struct Result {
  */
 class KMeans {
 public:
-    explicit KMeans(const Data& data) : data(data), centers{0, data.d, {}} {}
+    KMeans(const Data& data, int k) : data(data), k(k), centers{0, data.d, {}} {}
     virtual ~KMeans() = default;
 
     /**
@@ -83,8 +83,8 @@ public:
     /**
      * Seeds centers according to this subclass's method, then runs Lloyd's.
      */
-    Result run(int k, std::mt19937& rng) {
-        centers.n = this->k = k;
+    Result run(std::mt19937& rng) {
+        centers.n = k;
         centers.x.assign(k * data.d, 0.0);
 
         seed(rng);
