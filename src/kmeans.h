@@ -142,15 +142,13 @@ protected:
         assert(k <= data.n);
         std::vector<int> indices(k);
 
+        // Sample k distinct indices from [0, n)
         auto view = std::views::iota(0, data.n);
         std::sample(view.begin(), view.end(), indices.begin(), k, rng);
 
-        for (int i = 0; i < k; i++) {
-            double *center = centers.point(i);
-            const double *point = data.point(indices[i]);
-            for (int d = 0; d < data.d; d++) {
-                center[d] = point[d];
-            }
+        // Set each center to the point it was assigned
+        for (int j = 0; j < k; j++) {
+            std::copy_n(data.point(indices[j]), data.d, centers.point(j));
         }
     }
 };
