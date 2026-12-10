@@ -28,23 +28,31 @@ struct Result {
  */
 class KMeans {
 public:
-    explicit KMeans(const Data& data);
+    explicit KMeans(const Data& data) : data(data) {}
     virtual ~KMeans() = default;
 
     /**
      * Run's Lloyd's algorithm from the current centers.
      */
-    Result lloyd();
+    Result lloyd() {
+        return {};
+    }
 
     /**
      * Seeds centers according to this subclass's method, then runs Lloyd's.
      */
-    Result run(int k, std::mt19937& rng);
+    Result run(int k, std::mt19937& rng) {
+        this->k = k;
+        seed(rng);
+        return lloyd();
+    }
 
     /**
      * Retrieves the current (may seeded or final) centers.
      */
-    const Centers& getCenters() const;
+    const Centers& getCenters() const {
+        return centers;
+    }
 
 protected:
     /**
@@ -72,7 +80,7 @@ public:
     using KMeans::KMeans;
 
 protected:
-    void seed(std::mt19937& rng) override;
+    void seed(std::mt19937& rng) override {}
 };
 
 /**
@@ -89,7 +97,7 @@ public:
     using KMeans::KMeans;
 
 protected:
-    void seed(std::mt19937& rng) override;
+    void seed(std::mt19937& rng) override {}
 };
 
 /**
@@ -106,7 +114,7 @@ public:
     using KMeans::KMeans;
 
 protected:
-    void seed(std::mt19937& rng) override;
+    void seed(std::mt19937& rng) override {}
 };
 
 /**
@@ -125,7 +133,7 @@ public:
     using KMeans::KMeans;
 
 protected:
-    void seed(std::mt19937& rng) override;
+    void seed(std::mt19937& rng) override {}
 };
 
 /**
@@ -142,7 +150,7 @@ public:
     using KMeans::KMeans;
 
 protected:
-    void seed(std::mt19937& rng) override;
+    void seed(std::mt19937& rng) override {}
 };
 
 /**
@@ -160,5 +168,5 @@ public:
     using KMeans::KMeans;
 
 protected:
-    void seed(std::mt19937& rng) override;
+    void seed(std::mt19937& rng) override {}
 };

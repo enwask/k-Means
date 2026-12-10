@@ -12,8 +12,8 @@ struct Data {
     int n, d;
     std::vector<double> x;
 
-    double* point(int i);
-    const double* point(int i) const;
+    double* point(int i) { return &x[i*d]; }
+    const double* point(int i) const { return &x[i*d]; }
 };
 
 /**
@@ -22,7 +22,9 @@ struct Data {
  *
  * Each line is one point with two space-separated components.
  */
-Data loadFranti(const std::string& path);
+inline Data loadFranti(const std::string& path) {
+    return {};
+}
 
 /**
  * Loads the UCI Pen-Based Recognition of Handwritten Digits dataset.
@@ -33,7 +35,9 @@ Data loadFranti(const std::string& path);
  * Each line is a comma-separated list of components followed by the digit
  * label (we drop this label for our purposes).
  */
-Data loadPenDigits(const std::string& path);
+inline Data loadPenDigits(const std::string& path) {
+    return {};
+}
 
 /**
  * Generates n synthetic points in R^d from k isotropic Gaussian distributions
@@ -41,4 +45,6 @@ Data loadPenDigits(const std::string& path);
  *
  * `gap` is the distance between cluster centers.
  */
-Data makeBlobs(int n, int d, int k, double gap, std::mt19937& rng);
+inline Data makeBlobs(int n, int d, int k, double gap, std::mt19937& rng) {
+    return {};
+}

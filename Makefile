@@ -3,11 +3,12 @@ CXXFLAGS ?= -std=c++17 -O2 -Wall -Wextra
 
 SRC := $(wildcard src/*.cpp)
 OBJ := $(SRC:src/%.cpp=build/%.o)
+HDR := $(wildcard src/*.h)
 
 kmeans: $(OBJ)
 	$(CXX) $(CXXFLAGS) -o $@ $^
 
-build/%.o: src/%.cpp | build
+build/%.o: src/%.cpp $(HDR) | build
 	$(CXX) $(CXXFLAGS) -c -o $@ $<
 
 build:
