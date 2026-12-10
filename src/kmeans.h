@@ -31,18 +31,19 @@ public:
      * Runs Lloyd's algorithm from the current centers.
      */
     Result lloyd() {
-        std::vector<int> which_center(data.n);
+        std::vector<int> which_center(data.n, -1);
         std::vector<double> sums(k * data.d); // sum of points in each cluster
         std::vector<int> nums(k); // number of points in each cluster
 
         // Iterate until no assignment changes
-        int num_iters = 0;
+        int num_iters = -1;
         while (true) {
             // Assign each point to its closest center
-            bool any_changed = !num_iters; // whether anything changed this iteration
+            bool any_changed = false; // whether anything changed this iteration
             for (int i = 0; i < data.n; i++) {
                 // Iterate over all centers and check distance
-                double old = sqDistance(data.point(i), centers.point(which_center[i]), data.d);
+                double old = (which_center[i] < 0) ? std::numeric_limits<double>::infinity()
+                                                   : sqDistance(data.point(i), centers.point(which_center[i]), data.d);
                 for (int j = 0; j < k; j++) {
                     double cur = sqDistance(data.point(i), centers.point(j), data.d);
                     if (cur < old) {
