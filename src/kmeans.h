@@ -1,16 +1,12 @@
 #pragma once
 
+#include <algorithm>
+#include <cassert>
 #include <random>
+#include <ranges>
 #include <vector>
 
 #include "data.h"
-
-/**
- * Describes the chosen, current or converged centers for clusters.
- *
- * Center i has components c[i*d], ..., c[i*d+d-1].
- */
-using Centers = std::vector<double>;
 
 /**
  * Describes the result of a Lloyd's run with final SSE and iteration count.
@@ -28,29 +24,76 @@ struct Result {
  */
 class KMeans {
 public:
-    explicit KMeans(const Data& data) : data(data) {}
+    explicit KMeans(const Data& data) : data(data), centers{0, data.d, {}} {}
     virtual ~KMeans() = default;
 
     /**
-     * Run's Lloyd's algorithm from the current centers.
+     * Runs Lloyd's algorithm from the current centers.
      */
     Result lloyd() {
-        return {};
+        std::vector<int> which_center(data.n);
+        std::vector<double> sums(k * data.d); // sum of points in each cluster
+        std::vector<int> nums(k); // number of points in each cluster
+
+        // Iterate until no assignment changes
+        int num_iters = 0;
+        while (true) {
+            // Assign each point to its closest center
+            bool any_changed = !num_iters; // whether anything changed this iteration
+            for (int i = 0; i < data.n; i++) {
+                // Iterate over all centers and check distance
+                double old = sqDistance(data.point(i), centers.point(which_center[i]), data.d);
+                for (int j = 0; j < k; j++) {
+                    double cur = sqDistance(data.point(i), centers.point(j), data.d);
+                    if (cur < old) {
+                        old = cur;
+                        which_center[i] = j;
+                        any_changed = true;
+                    }
+                }
+            }
+
+            // If no assignment changed, Lloyd's is done
+            if (!any_changed) break;
+            num_iters++;
+
+            // Recompute centers as the mean of all points assigned to them
+            std::fill(sums.begin(), sums.end(), 0.0);
+            std::fill(nums.begin(), nums.end(), 0);
+            for (int i = 0; i < data.n; i++) {
+                const double *point = data.point(i);
+                double *sum = &sums[which_center[i] * data.d];
+                for (int t = 0; t < data.d; t++) sum[t] += point[t];
+                nums[which_center[i]]++;
+            }
+
+            // Divide out the number of points to get the mean for each cluster
+            for (int j = 0; j < k; j++) {
+                if (nums[j] == 0) continue;
+                double *center = centers.point(j);
+                for (int t = 0; t < data.d; t++) center[t] = sums[j * data.d + t] / nums[j];
+            }
+        }
+
+        // Compute the result SSE
+        return Result{sse(), num_iters};
     }
 
     /**
      * Seeds centers according to this subclass's method, then runs Lloyd's.
      */
     Result run(int k, std::mt19937& rng) {
-        this->k = k;
+        centers.n = this->k = k;
+        centers.x.assign(k * data.d, 0.0);
+
         seed(rng);
         return lloyd();
     }
 
     /**
-     * Retrieves the current (may seeded or final) centers.
+     * Retrieves the current (may be seeded or final) centers.
      */
-    const Centers& getCenters() const {
+    const Data& getCenters() const {
         return centers;
     }
 
@@ -61,9 +104,24 @@ protected:
      */
     virtual void seed(std::mt19937& rng) = 0;
 
+    /**
+     * SSE of the data against the current centers.
+     */
+    double sse() const {
+        double s = 0;
+        for (int i = 0; i < data.n; i++) {
+            double best = sqDistance(data.point(i), centers.point(0), data.d);
+            for (int j = 1; j < k; j++) {
+                best = std::min(best, sqDistance(data.point(i), centers.point(j), data.d));
+            }
+            s += best;
+        }
+        return s;
+    }
+
     const Data& data;
     int k = 0;
-    Centers centers;
+    Data centers;
 };
 
 /**
@@ -80,7 +138,21 @@ public:
     using KMeans::KMeans;
 
 protected:
-    void seed(std::mt19937& rng) override {}
+    void seed(std::mt19937& rng) override {
+        assert(k <= data.n);
+        std::vector<int> indices(k);
+
+        auto view = std::views::iota(0, data.n);
+        std::sample(view.begin(), view.end(), indices.begin(), k, rng);
+
+        for (int i = 0; i < k; i++) {
+            auto *center = centers.point(i);
+            auto *point = data.point(indices[i]);
+            for (int d = 0; d < data.d; d++) {
+                center[d] = point[d];
+            }
+        }
+    }
 };
 
 /**
@@ -97,7 +169,9 @@ public:
     using KMeans::KMeans;
 
 protected:
-    void seed(std::mt19937& rng) override {}
+    void seed(std::mt19937& rng) override {
+
+    }
 };
 
 /**
