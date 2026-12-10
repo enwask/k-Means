@@ -223,7 +223,7 @@ protected:
  * time, and gives E[SSE] <= 8(ln k + 2) SSE_optimal before even running
  * Lloyd's algorithm.
  */
-class KMeansPP : public KMeans {
+class DSquared : public KMeans {
 public:
     using KMeans::KMeans;
 
@@ -261,7 +261,7 @@ protected:
  * all centers chosen so far. Takes O(nkdl) time. We use l = 2 + floor(ln k)
  * candidates (the scikit-learn default).
  */
-class GreedyKMeansPP : public KMeans {
+class GreedyDSquared : public KMeans {
 public:
     using KMeans::KMeans;
 
