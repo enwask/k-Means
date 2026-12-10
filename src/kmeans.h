@@ -216,25 +216,25 @@ protected:
         int i_c1 = std::uniform_int_distribution<int>(0, data.n - 1)(rng);
         std::copy_n(data.point(i_c1), data.d, centers.point(0));
 
-        // Iteratively choose the next center, picking the point furthest away any center already chosen
+        // D(x)^2 = squared distance from a point to its closest center among those already chosen
+        std::vector<double> D2(data.n);
+        for (int i = 0; i < data.n; i++) {
+            D2[i] = sqDistance(data.point(i), centers.point(0), data.d);
+        }
+
+        // Iteratively choose the next center, picking the point furthest away from any center already chosen
         for (int j = 1; j < k; j++) {
-
-            int i_cj = -1;
-            double dist = -1;
-
-            // Iterate through all the points
-            for (int i = 0; i < data.n; i++) {
-                double this_dist = std::numeric_limits<double>::infinity();
-
-                // Find minimum distance to already chosen centers
-                for (int l = 0; l < j; l++) {
-                    this_dist = std::min(this_dist, sqDistance(data.point(i), centers.point(l), data.d));
-                }
-
-                if (this_dist > dist) i_cj = i;
+            int i_cj = 0;
+            for (int i = 1; i < data.n; i++) {
+                if (D2[i] > D2[i_cj]) i_cj = i;
             }
 
             std::copy_n(data.point(i_cj), data.d, centers.point(j));
+
+            // Update D2 to account for the new center
+            for (int i = 0; i < data.n; i++) {
+                D2[i] = std::min(D2[i], sqDistance(data.point(i), centers.point(j), data.d));
+            }
         }
     }
 };
@@ -293,7 +293,54 @@ public:
     using KMeans::KMeans;
 
 protected:
-    void seed(std::mt19937& rng) override {}
+    void seed(std::mt19937& rng) override {
+        // Choose the first center at random from the input data
+        int i_c1 = std::uniform_int_distribution<int>(0, data.n - 1)(rng);
+        std::copy_n(data.point(i_c1), data.d, centers.point(0));
+
+        int num_candidates = 2 + floor(log(k));
+
+        // D(x)^2 = squared distance from a point to its closest center among those already chosen
+        std::vector<double> D2(data.n);
+        for (int i = 0; i < data.n; i++) {
+            D2[i] = sqDistance(data.point(i), centers.point(0), data.d);
+        }
+
+        // Iteratively choose the next center by choosing num_candidates candidates for the center and picking the one that minimizes SSE
+        for (int j = 1; j < k; j++) {
+            // Choose candidates for c_j
+            std::vector<int> indices(num_candidates);
+            std::discrete_distribution<int> dist(D2.begin(), D2.end());
+            std::generate(indices.begin(), indices.end(), [&] { return dist(rng); });
+
+            // Calculate sse if idx is chosen as a center
+            auto sse = [&](int idx) -> double {
+                double s = 0;
+                for (int i = 0; i < data.n; i++) {
+                    s += std::min(D2[i], sqDistance(data.point(i), data.point(idx), data.d));
+                }
+                return s;
+            };
+
+            // Pick candidate that minimizes sse
+            int i_cj = -1;
+            double best_sse = std::numeric_limits<double>::infinity();
+            for (int i : indices) {
+                double this_sse = sse(i);
+                if (this_sse < best_sse) {
+                    best_sse = this_sse;
+                    i_cj = i;
+                }
+            }
+
+            std::copy_n(data.point(i_cj), data.d, centers.point(j));
+
+            // Update D2 to account for the new center
+            for (int i = 0; i < data.n; i++) {
+                D2[i] = std::min(D2[i], sqDistance(data.point(i), centers.point(j), data.d));
+            }
+        }
+    }
 };
 
 /**
