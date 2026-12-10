@@ -102,7 +102,7 @@ inline Data loadPenDigits(const std::string& path) {
  * `gap` is the distance between cluster centers.
  * `true_centers` gets the k cluster centers.
  */
-inline Data makeBlobs(int n, int d, int k, double gap, std::mt19937& rng, Data& true_centers) {
+inline Data makeBlobs(int n, int d, int k, double gap, std::mt19937& rng) {
     std::uniform_real_distribution<double> unif(0.0, 1.0);
     std::normal_distribution<double> norm(0.0, 1.0);
 
@@ -118,9 +118,6 @@ inline Data makeBlobs(int n, int d, int k, double gap, std::mt19937& rng, Data& 
         }
     }
     for (double &x : mu.x) x *= gap / min_dist;
-
-    // Copy over the true centers
-    true_centers = mu;
 
     // Assign each point i to cluster i%k, sampling from a normal distribution with that mean
     Data res{n, d, std::vector<double>(n * d)};
