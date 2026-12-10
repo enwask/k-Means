@@ -368,10 +368,13 @@ protected:
  *
  * Choose the first center c_1 to be the mean of the input data. For each i in
  * [2, k], try every data point x as a candidate for c_i: run Lloyd's algorithm
- * until convergence with centers {c_1, ..., c_{i-1}, x}, and keep the choice
- * of c_i that minimizes SSE. This requires n full runs of Lloyd's for each of
- * the k centers, so it's far too expensive to be a practical seeding method.
- * We run it once per dataset and use its result as the reference SSE value.
+ * until convergence with centers {c_1, ..., c_{i-1}, x}, and keep the converged
+ * centers from the run with the lowest SSE a the starting centers for the next 
+ * iteration. 
+ * 
+ * This requires n full runs of Lloyd's for each of the k centers, so it's far 
+ * too expensive to be a practical seeding method. We run it once per dataset and 
+ * use its result as the reference SSE value.
  */
 class GlobalKMeans : public KMeans {
 public:
