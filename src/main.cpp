@@ -3,8 +3,11 @@
 
 #include "kmeans.h"
 
+// Number of times to run each method on each job
+const int REPS = 100;
+
 /**
- * Describes a job to run some a number of times for all seed methods
+ * Describes a job to run REP times per seed method
  */
 struct Job {
     std::string name;
@@ -14,10 +17,10 @@ struct Job {
 
 // Constructor helper for method list
 template<class T>
-std::unique_ptr<KMeans> make(const Data& d) { return std::make_unique<T>(d); }
+std::unique_ptr<KMeans> make(const Data& d, int k) { return std::make_unique<T>(d, k); }
 
 // List of method names and associated constructors
-using Factory = std::function<std::unique_ptr<KMeans>(const Data&)>;
+using Factory = std::function<std::unique_ptr<KMeans>(const Data&, int)>;
 const std::vector<std::pair<std::string, Factory>> METHODS{
     {"forgy", make<Forgy>},
     {"random_partition", make<RandomPartition>},
@@ -54,7 +57,19 @@ int main(int argc, char** argv) {
     }
 
     // Do the runs
-    // ...
+    std::cout << "dataset,k,method,rep,sse,iters,ms\n";
+    for (const auto &job : jobs) {
+        for (const auto &[name, make] : METHODS) {
+            auto km = make(job.data, job.k);
+            for (int rep = 0; rep < REPS; rep++) {
+                std::mt19937 run_rng(rep);
+                auto t0 = std::chrono::steady_clock::now();
+                Result r = km->run(rng);
+                double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+                std::cout << job.name << ',' << job.k << ',' << name << ',' << rep << ',' << r.sse << ',' << r.iterations << ',' << ms << '\n';
+            }
+        }
+    }
 
     return 0;
 }
