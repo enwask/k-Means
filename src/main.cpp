@@ -46,7 +46,7 @@ int main(int argc, char** argv) {
         Data tes = loadPenDigits("data/pendigits/pendigits.tes");
         pen.x.insert(pen.x.end(), tes.x.begin(), tes.x.end());
         pen.n += tes.n;
-        jobs.push_back({"pen_digits", pen});
+        jobs.push_back({"pen_digits", pen, 10});
     }
 
     // Synthetic data
