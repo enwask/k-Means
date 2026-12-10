@@ -227,7 +227,28 @@ public:
     using KMeans::KMeans;
 
 protected:
-    void seed(std::mt19937& rng) override {}
+    void seed(std::mt19937& rng) override {
+        // Choose the first center at random from the input data
+        int i_c1 = std::uniform_int_distribution<int>(0, data.n - 1)(rng);
+        std::copy_n(data.point(i_c1), data.d, centers.point(0));
+
+        // D(x)^2 = squared distance from a point to its closest center among those already chosen
+        std::vector<double> D2(data.n);
+        for (int i = 0; i < data.n; i++) {
+            D2[i] = sqDistance(data.point(i), centers.point(0), data.d);
+        }
+
+        // Iteratively choose the next center with probability proportional to D(x)^2
+        for (int j = 1; j < k; j++) {
+            std::discrete_distribution<int> dist(D2.begin(), D2.end());
+            int w = dist(rng);
+            std::copy_n(data.point(w), data.d, centers.point(j));
+
+            for (int i = 0; i < data.n; i++) {
+                D2[i] = std::min(D2[i], sqDistance(data.point(i), centers.point(j), data.d));
+            }
+        }
+    }
 };
 
 /**
