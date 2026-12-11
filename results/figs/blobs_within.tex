@@ -1,0 +1,48 @@
+% Requires \usepackage{pgfplots}, \usepgfplotslibrary{groupplots} and \usetikzlibrary{calc}
+\begin{tikzpicture}
+\begin{groupplot}[
+    group style={group size=4 by 1, horizontal sep=0.9cm, y descriptions at=edge left},
+    width=4.6cm, height=4.2cm,
+    xlabel={gap}, xtick={1,2,3,4,6,8},
+    ymode=normal, ymin=-5, ymax=105,
+    tick label style={font=\scriptsize}, label style={font=\small},
+    title style={font=\small, yshift=-1ex},
+    legend style={font=\scriptsize, draw=none, legend columns=-1, /tikz/every even column/.append style={column sep=0.4em}},
+    every axis plot/.append style={thick, mark size=1.6pt},
+]
+\nextgroupplot[title={$k=5$}, ylabel={\% runs within 1\%}, legend to name=methodlegend]
+\addplot[color={rgb,255:red,31;green,119;blue,180}, mark=*] coordinates {(1,61) (2,89) (3,99) (4,93) (6,71) (8,51)};
+\addlegendentry{Forgy}
+\addplot[color={rgb,255:red,255;green,127;blue,14}, mark=square*] coordinates {(1,58) (2,91) (3,100) (4,97) (6,75) (8,85)};
+\addlegendentry{Random partition}
+\addplot[color={rgb,255:red,44;green,160;blue,44}, mark=triangle*] coordinates {(1,82) (2,99) (3,100) (4,94) (6,100) (8,100)};
+\addlegendentry{Farthest-first}
+\addplot[color={rgb,255:red,214;green,39;blue,40}, mark=diamond*] coordinates {(1,68) (2,88) (3,98) (4,95) (6,91) (8,86)};
+\addlegendentry{$k$-means++}
+\addplot[color={rgb,255:red,148;green,103;blue,189}, mark=pentagon*] coordinates {(1,60) (2,91) (3,100) (4,100) (6,100) (8,100)};
+\addlegendentry{Greedy $k$-means++}
+\addplot[color={rgb,255:red,90;green,90;blue,90}, mark=o] coordinates {(1,100) (2,100) (3,100) (4,100) (6,100) (8,100)};
+\addlegendentry{Global $k$-means}
+\nextgroupplot[title={$k=10$}]
+\addplot[color={rgb,255:red,31;green,119;blue,180}, mark=*] coordinates {(1,34) (2,24) (3,74) (4,56) (6,23) (8,13)};
+\addplot[color={rgb,255:red,255;green,127;blue,14}, mark=square*] coordinates {(1,50) (2,20) (3,90) (4,90) (6,37) (8,3)};
+\addplot[color={rgb,255:red,44;green,160;blue,44}, mark=triangle*] coordinates {(1,35) (2,16) (3,80) (4,88) (6,87) (8,100)};
+\addplot[color={rgb,255:red,214;green,39;blue,40}, mark=diamond*] coordinates {(1,40) (2,18) (3,75) (4,66) (6,48) (8,56)};
+\addplot[color={rgb,255:red,148;green,103;blue,189}, mark=pentagon*] coordinates {(1,25) (2,22) (3,87) (4,84) (6,97) (8,100)};
+\addplot[color={rgb,255:red,90;green,90;blue,90}, mark=o] coordinates {(1,100) (2,100) (3,100) (4,100) (6,100) (8,100)};
+\nextgroupplot[title={$k=20$}]
+\addplot[color={rgb,255:red,31;green,119;blue,180}, mark=*] coordinates {(1,8) (2,7) (3,11) (4,7) (6,2) (8,1)};
+\addplot[color={rgb,255:red,255;green,127;blue,14}, mark=square*] coordinates {(1,12) (2,8) (3,25) (4,16) (6,0) (8,0)};
+\addplot[color={rgb,255:red,44;green,160;blue,44}, mark=triangle*] coordinates {(1,0) (2,7) (3,34) (4,20) (6,26) (8,92)};
+\addplot[color={rgb,255:red,214;green,39;blue,40}, mark=diamond*] coordinates {(1,9) (2,8) (3,17) (4,11) (6,14) (8,22)};
+\addplot[color={rgb,255:red,148;green,103;blue,189}, mark=pentagon*] coordinates {(1,13) (2,14) (3,23) (4,37) (6,59) (8,81)};
+\addplot[color={rgb,255:red,90;green,90;blue,90}, mark=o] coordinates {(1,100) (2,100) (3,100) (4,100) (6,100) (8,100)};
+\nextgroupplot[title={$k=40$}]
+\addplot[color={rgb,255:red,31;green,119;blue,180}, mark=*] coordinates {(1,4) (2,12) (3,0) (4,0) (6,0) (8,0)};
+\addplot[color={rgb,255:red,255;green,127;blue,14}, mark=square*] coordinates {(1,5) (2,5) (3,0) (4,0) (6,0) (8,0)};
+\addplot[color={rgb,255:red,44;green,160;blue,44}, mark=triangle*] coordinates {(1,1) (2,8) (3,0) (4,1) (6,10) (8,84)};
+\addplot[color={rgb,255:red,214;green,39;blue,40}, mark=diamond*] coordinates {(1,5) (2,14) (3,1) (4,1) (6,1) (8,1)};
+\addplot[color={rgb,255:red,148;green,103;blue,189}, mark=pentagon*] coordinates {(1,14) (2,32) (3,2) (4,7) (6,31) (8,58)};
+\end{groupplot}
+\node[anchor=north] at ($(group c1r1.south west)!0.5!(group c4r1.south east) + (0,-0.9cm)$) {\pgfplotslegendfromname{methodlegend}};
+\end{tikzpicture}

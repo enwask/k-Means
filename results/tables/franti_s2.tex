@@ -1,0 +1,12 @@
+\begin{tabular}{lrrrrrr}
+\toprule
+Method & Mean rel.\ SSE & Median & Worst & Within 1\% & Mean iters & Mean ms \\
+\midrule
+Forgy & 1.502 & 1.483 & 2.542 & 11\% & 21.0 & 2.85 \\
+Random partition & 1.202 & 1.256 & 1.683 & 45\% & 35.1 & 4.38 \\
+Farthest-first & 1.288 & 1.284 & 1.593 & 15\% & 15.7 & 2.30 \\
+$k$-means++ & 1.285 & 1.279 & 1.800 & 20\% & 16.9 & 2.54 \\
+Greedy $k$-means++ & 1.116 & 1.000 & 1.543 & 59\% & 10.1 & 2.12 \\
+Global $k$-means & 1.000 & 1.000 & 1.000 & 100\% & 0.0 & 79029 \\
+\bottomrule
+\end{tabular}

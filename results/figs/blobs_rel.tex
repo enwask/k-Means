@@ -1,0 +1,48 @@
+% Requires \usepackage{pgfplots}, \usepgfplotslibrary{groupplots} and \usetikzlibrary{calc}
+\begin{tikzpicture}
+\begin{groupplot}[
+    group style={group size=4 by 1, horizontal sep=0.9cm, y descriptions at=edge left},
+    width=4.6cm, height=4.2cm,
+    xlabel={gap}, xtick={1,2,3,4,6,8},
+    ymode=log, ymin=0.952381, ymax=9.06981, log ticks with fixed point,
+    tick label style={font=\scriptsize}, label style={font=\small},
+    title style={font=\small, yshift=-1ex},
+    legend style={font=\scriptsize, draw=none, legend columns=-1, /tikz/every even column/.append style={column sep=0.4em}},
+    every axis plot/.append style={thick, mark size=1.6pt},
+]
+\nextgroupplot[title={$k=5$}, ylabel={mean SSE / reference}, legend to name=methodlegend]
+\addplot[color={rgb,255:red,31;green,119;blue,180}, mark=*] coordinates {(1,1.02041) (2,1.01366) (3,1.0035) (4,1.03683) (6,1.49663) (8,2.57841)};
+\addlegendentry{Forgy}
+\addplot[color={rgb,255:red,255;green,127;blue,14}, mark=square*] coordinates {(1,1.01928) (2,1.0118) (3,1.00025) (4,1.01493) (6,1.43242) (8,1.47716)};
+\addlegendentry{Random partition}
+\addplot[color={rgb,255:red,44;green,160;blue,44}, mark=triangle*] coordinates {(1,1.0072) (2,1.00178) (3,1.00021) (4,1.0294) (6,1) (8,1)};
+\addlegendentry{Farthest-first}
+\addplot[color={rgb,255:red,214;green,39;blue,40}, mark=diamond*] coordinates {(1,1.01203) (2,1.01422) (3,1.00637) (4,1.0247) (6,1.1562) (8,1.42927)};
+\addlegendentry{$k$-means++}
+\addplot[color={rgb,255:red,148;green,103;blue,189}, mark=pentagon*] coordinates {(1,1.01599) (2,1.01176) (3,1.00027) (4,1.00047) (6,1) (8,1)};
+\addlegendentry{Greedy $k$-means++}
+\addplot[color={rgb,255:red,90;green,90;blue,90}, mark=o] coordinates {(1,1) (2,1) (3,1) (4,1) (6,1) (8,1)};
+\addlegendentry{Global $k$-means}
+\nextgroupplot[title={$k=10$}]
+\addplot[color={rgb,255:red,31;green,119;blue,180}, mark=*] coordinates {(1,1.02473) (2,1.02844) (3,1.02959) (4,1.13116) (6,1.7246) (8,2.9016)};
+\addplot[color={rgb,255:red,255;green,127;blue,14}, mark=square*] coordinates {(1,1.01863) (2,1.02404) (3,1.01209) (4,1.03101) (6,1.50227) (8,3.37881)};
+\addplot[color={rgb,255:red,44;green,160;blue,44}, mark=triangle*] coordinates {(1,1.02804) (2,1.02987) (3,1.02243) (4,1.03354) (6,1.09764) (8,1)};
+\addplot[color={rgb,255:red,214;green,39;blue,40}, mark=diamond*] coordinates {(1,1.02023) (2,1.02921) (3,1.02864) (4,1.10509) (6,1.41751) (8,1.76331)};
+\addplot[color={rgb,255:red,148;green,103;blue,189}, mark=pentagon*] coordinates {(1,1.02403) (2,1.02861) (3,1.01428) (4,1.04502) (6,1.02197) (8,1)};
+\addplot[color={rgb,255:red,90;green,90;blue,90}, mark=o] coordinates {(1,1) (2,1.00005) (3,1.00014) (4,1) (6,1.00008) (8,1)};
+\nextgroupplot[title={$k=20$}]
+\addplot[color={rgb,255:red,31;green,119;blue,180}, mark=*] coordinates {(1,1.02723) (2,1.03173) (3,1.0543) (4,1.2098) (6,1.84664) (8,2.8594)};
+\addplot[color={rgb,255:red,255;green,127;blue,14}, mark=square*] coordinates {(1,1.0247) (2,1.02832) (3,1.04504) (4,1.14477) (6,2.54486) (8,5.66289)};
+\addplot[color={rgb,255:red,44;green,160;blue,44}, mark=triangle*] coordinates {(1,1.05844) (2,1.02845) (3,1.03625) (4,1.1242) (6,1.32316) (8,1.07091)};
+\addplot[color={rgb,255:red,214;green,39;blue,40}, mark=diamond*] coordinates {(1,1.0326) (2,1.03044) (3,1.04868) (4,1.1423) (6,1.47631) (8,1.76788)};
+\addplot[color={rgb,255:red,148;green,103;blue,189}, mark=pentagon*] coordinates {(1,1.02718) (2,1.02673) (3,1.03705) (4,1.08434) (6,1.15991) (8,1.14794)};
+\addplot[color={rgb,255:red,90;green,90;blue,90}, mark=o] coordinates {(1,1) (2,1) (3,1.00019) (4,1) (6,1) (8,1)};
+\nextgroupplot[title={$k=40$}]
+\addplot[color={rgb,255:red,31;green,119;blue,180}, mark=*] coordinates {(1,1.03183) (2,1.02697) (3,1.06679) (4,1.21416) (6,1.87004) (8,3.08683)};
+\addplot[color={rgb,255:red,255;green,127;blue,14}, mark=square*] coordinates {(1,1.02764) (2,1.02533) (3,1.07524) (4,1.34765) (6,3.24079) (8,8.24529)};
+\addplot[color={rgb,255:red,44;green,160;blue,44}, mark=triangle*] coordinates {(1,1.05525) (2,1.02387) (3,1.05059) (4,1.12746) (6,1.29416) (8,1.06014)};
+\addplot[color={rgb,255:red,214;green,39;blue,40}, mark=diamond*] coordinates {(1,1.0297) (2,1.02098) (3,1.05726) (4,1.15869) (6,1.50672) (8,1.99871)};
+\addplot[color={rgb,255:red,148;green,103;blue,189}, mark=pentagon*] coordinates {(1,1.02402) (2,1.01517) (3,1.03841) (4,1.08584) (6,1.15265) (8,1.16681)};
+\end{groupplot}
+\node[anchor=north] at ($(group c1r1.south west)!0.5!(group c4r1.south east) + (0,-0.9cm)$) {\pgfplotslegendfromname{methodlegend}};
+\end{tikzpicture}
