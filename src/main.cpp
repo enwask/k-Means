@@ -9,6 +9,9 @@
 // Number of times to run each method on each job
 const int REPS = 100;
 
+// Max n*k for running global k-means on a job
+const int LIMIT = 75000;
+
 /**
  * Describes a job to run REP times per seed method
  */
@@ -72,6 +75,17 @@ int main(int argc, char** argv) {
                 std::cout << job.name << ',' << job.k << ',' << name << ',' << rep << ',' << r.sse << ',' << r.iterations << ',' << ms << '\n';
             }
         }
+    }
+
+    // Run global k-means once on each job small enough for it
+    for (const auto &job : jobs) {
+        if (job.data.n * job.k > LIMIT) continue;
+        GlobalKMeans km(job.data, job.k);
+        std::mt19937 run_rng(0);
+        auto t0 = std::chrono::steady_clock::now();
+        Result r = km.run(run_rng);
+        double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+        std::cout << job.name << ',' << job.k << ",global,0," << r.sse << ',' << r.iterations << ',' << ms << '\n';
     }
 
     return 0;
