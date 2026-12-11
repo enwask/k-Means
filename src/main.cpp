@@ -70,7 +70,7 @@ int main(int argc, char** argv) {
             for (int rep = 0; rep < REPS; rep++) {
                 std::mt19937 run_rng(rep);
                 auto t0 = std::chrono::steady_clock::now();
-                Result r = km->run(rng);
+                Result r = km->run(run_rng);
                 double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
                 std::cout << job.name << ',' << job.k << ',' << name << ',' << rep << ',' << r.sse << ',' << r.iterations << ',' << ms << '\n';
             }
