@@ -99,25 +99,23 @@ inline Data loadPenDigits(const std::string& path) {
  * Generates n synthetic points in R^d from k isotropic Gaussian distributions
  * with unit variance.
  *
- * `gap` is the distance between cluster centers.
+ * Cluster centers have spacing `gap` to their nearest neighbors.
  * `true_centers` gets the k cluster centers.
  */
 inline Data makeBlobs(int n, int d, int k, double gap, std::mt19937& rng) {
-    std::uniform_real_distribution<double> unif(0.0, 1.0);
     std::normal_distribution<double> norm(0.0, 1.0);
 
-    // Choose random cluster centers in [0,1]^d
+    // Place cluster centers on the first k points of an m^d grid with spacing `gap`
+    int m = 1;
+    while (std::pow(m, d) < k) m++;
     Data mu{k, d, std::vector<double>(k * d)};
-    for (double &x : mu.x) x = unif(rng);
-
-    // Rescale so the minimum distance between a pair of centers equals gap
-    double min_dist = std::numeric_limits<double>::infinity();
-    for (int i = 0; i < k; i++) {
-        for (int j = i+1; j < k; j++) {
-            min_dist = std::min(min_dist, distance(mu.point(i), mu.point(j), d));
+    for (int j = 0; j < k; j++) {
+        int rest = j;
+        for (int l = 0; l < d; l++) {
+            mu.point(j)[l] = gap * (rest % m);
+            rest /= m;
         }
     }
-    for (double &x : mu.x) x *= gap / min_dist;
 
     // Assign each point i to cluster i%k, sampling from a normal distribution with that mean
     Data res{n, d, std::vector<double>(n * d)};
